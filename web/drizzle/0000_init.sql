@@ -9,9 +9,11 @@ CREATE TABLE "episodes" (
 	"series_id" text NOT NULL,
 	"number" smallint NOT NULL,
 	"title" text NOT NULL,
+	"title_en" text,
 	"duration_sec" smallint DEFAULT 150 NOT NULL,
 	"mux_playback_id" text,
-	"video_url" text
+	"video_url" text,
+	"thumbnail_url" text
 );
 --> statement-breakpoint
 CREATE TABLE "milestones" (
@@ -73,7 +75,9 @@ CREATE TABLE "series" (
 	"logline_en" text,
 	"genre" text NOT NULL,
 	"producer" text NOT NULL,
+	"producer_en" text,
 	"cast" text NOT NULL,
+	"cast_en" text,
 	"poster_hue" smallint DEFAULT 350 NOT NULL,
 	"status" "series_status" DEFAULT 'draft' NOT NULL,
 	"target_yen" integer NOT NULL,
@@ -92,9 +96,11 @@ CREATE TABLE "tiers" (
 	"id" text PRIMARY KEY NOT NULL,
 	"series_id" text NOT NULL,
 	"name" text NOT NULL,
+	"name_en" text,
 	"amount_yen" integer NOT NULL,
 	"includes_pass" boolean DEFAULT false NOT NULL,
 	"perks" text NOT NULL,
+	"perks_en" text,
 	"sort" smallint DEFAULT 0 NOT NULL
 );
 --> statement-breakpoint

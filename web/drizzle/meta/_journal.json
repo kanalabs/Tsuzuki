@@ -5,29 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1796368526591,
+      "when": 1796382347323,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1796373519038,
-      "tag": "0001_episode_thumbnails",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1796378765376,
-      "tag": "0002_tier_english",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1796380011317,
-      "tag": "0003_english_names",
       "breakpoints": true
     }
   ]

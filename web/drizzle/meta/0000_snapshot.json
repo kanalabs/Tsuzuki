@@ -1,5 +1,5 @@
 {
-  "id": "bf099671-b793-4654-a9cf-eac259694230",
+  "id": "149a1857-b724-4fc4-abd1-f24421a13673",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -32,6 +32,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "title_en": {
+          "name": "title_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "duration_sec": {
           "name": "duration_sec",
           "type": "smallint",
@@ -47,6 +53,12 @@
         },
         "video_url": {
           "name": "video_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "thumbnail_url": {
+          "name": "thumbnail_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -618,11 +630,23 @@
           "primaryKey": false,
           "notNull": true
         },
+        "producer_en": {
+          "name": "producer_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "cast": {
           "name": "cast",
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "cast_en": {
+          "name": "cast_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "poster_hue": {
           "name": "poster_hue",
@@ -735,6 +759,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "name_en": {
+          "name": "name_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "amount_yen": {
           "name": "amount_yen",
           "type": "integer",
@@ -753,6 +783,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "perks_en": {
+          "name": "perks_en",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "sort": {
           "name": "sort",
