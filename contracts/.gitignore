@@ -1,0 +1,4 @@
+out/
+cache/
+# Local anvil deployments. Keep the logs of real networks (Minato, mainnet).
+broadcast/*/31337/

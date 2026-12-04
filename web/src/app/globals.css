@@ -1,0 +1,325 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Tsuzuki theme: "late-night manga screentone". Dark only.
+ *
+ * Color has a role, and the roles never mix:
+ *   watch (yellow) = watching and paying for episodes. shadcn "primary".
+ *   fund  (pink)   = backing a series, pledges, backer badges.
+ * shadcn components read the semantic variables in :root, which point at
+ * the brand colors below. Use brand names (bg-night, text-watch, ...) in
+ * product code, and semantic names (bg-card, text-muted-foreground) in
+ * generic components.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Brand palette */
+  --night: #14162e;
+  --abyss: #0c0d1f;
+  --surface: #1e2146;
+  --raised: #282c5a;
+  --line: #33376e;
+  --paper: #f4efe6;
+  --mute: #a4a7d0;
+  --watch: #ffc53d;
+  --watch-ink: #2a1d00;
+  --fund: #ff7a93;
+  --fund-ink: #3a0613;
+  --ok: #4fd1a5;
+  --danger: #ff6b6b;
+
+  /* shadcn semantic variables */
+  --background: var(--night);
+  --foreground: var(--paper);
+  --card: var(--surface);
+  --card-foreground: var(--paper);
+  --popover: var(--surface);
+  --popover-foreground: var(--paper);
+  --primary: var(--watch);
+  --primary-foreground: var(--watch-ink);
+  --secondary: var(--raised);
+  --secondary-foreground: var(--paper);
+  --muted: var(--raised);
+  --muted-foreground: var(--mute);
+  --accent: var(--raised);
+  --accent-foreground: var(--paper);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--watch);
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-abyss: var(--abyss);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-mute: var(--mute);
+  --color-watch: var(--watch);
+  --color-watch-ink: var(--watch-ink);
+  --color-fund: var(--fund);
+  --color-fund-ink: var(--fund-ink);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-card: 6px; /* posters and thumbnails: printed cards */
+
+  /*
+   * Text: Geist for Latin, then the Mac system Japanese face (Hiragino Sans, sharp
+   * at every weight), then Noto Sans JP on Windows, Android and Linux.
+   * Display = the same faces, heavy. Brand = Dela Gothic One: the logo and the
+   * vertical poster titles only.
+   */
+  --font-sans: var(--font-geist), "Hiragino Sans", "Hiragino Kaku Gothic ProN", var(--font-noto-jp), system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-brand: var(--font-dela), "Hiragino Sans", var(--font-noto-jp), sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    @apply bg-background font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "palt"; /* proportional kana spacing */
+    /* Halftone at the top of every page, behind the header. Made by scripts/tones.ts. */
+    background-image: url("/tone/top.svg");
+    background-repeat: repeat-x;
+    background-position: top left;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--watch);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--watch);
+    color: var(--watch-ink);
+  }
+}
+
+/*
+ * Halftone (screentone). Soft dots multiplied by a gradient, then a contrast
+ * threshold: the dots grow where the gradient is dark, as in print.
+ * Knobs: --ht-dot (cell size), --ht-angle (gradient direction),
+ * --ht-from / --ht-to (where the tone starts and where it is darkest).
+ *   .ht-shade  dark dots that shade what is under them (posters, art)
+ *   .ht-light  light dots on a dark ground (backgrounds), --ht-opacity
+ */
+@layer components {
+  .ht-shade,
+  .ht-light {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ht-shade::before,
+  .ht-light::before {
+    content: "";
+    position: absolute;
+    inset: -60%;
+    background:
+      radial-gradient(circle, #000 0, #fff calc(var(--ht-dot, 7px) * 0.72)) 0 0 / var(--ht-dot, 7px) var(--ht-dot, 7px),
+      linear-gradient(calc(var(--ht-angle, 180deg) - 45deg), #fff var(--ht-from, 0%), #555 var(--ht-to, 100%));
+    background-blend-mode: multiply;
+    filter: contrast(40);
+    transform: rotate(45deg); /* print halftone runs at 45° */
+  }
+  .ht-shade {
+    mix-blend-mode: multiply;
+  }
+  .ht-light {
+    mix-blend-mode: screen;
+    opacity: var(--ht-opacity, 0.12);
+  }
+  .ht-light::before {
+    filter: contrast(40) invert(1);
+  }
+
+  /* Display text: heavy, slightly tight. Dela Gothic One is for the brand only (.font-brand). */
+  .font-display {
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  /* Vertical Japanese title (縦書き). */
+  .tate {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+  }
+
+  /* Outlined numerals for the ranking row. */
+  .rank-num {
+    font-family: var(--font-brand);
+    color: var(--night);
+    -webkit-text-stroke: 2px var(--mute);
+    paint-order: stroke fill;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * View transitions (React <ViewTransition>). Motion answers a user action only:
+ *   .nav-forward / .nav-back   deeper into a series / back out of it
+ *   .reveal / .hide            a skeleton hands over to the loaded content
+ *   .swap                      the same place shows a new state (locked → playable)
+ * The header and the tab bar stay still, so the eye has a fixed anchor.
+ */
+:root {
+  --vt-exit: 140ms;
+  --vt-enter: 220ms;
+  --vt-move: 360ms;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header),
+::view-transition-group(tab-bar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header),
+::view-transition-old(tab-bar) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
+::view-transition-old(.nav-forward) {
+  --vt-offset: -48px;
+  animation:
+    var(--vt-exit) ease-in both vt-fade reverse,
+    var(--vt-move) cubic-bezier(0.3, 0, 0.2, 1) both vt-slide-x reverse;
+}
+::view-transition-new(.nav-forward) {
+  --vt-offset: 48px;
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both vt-fade,
+    var(--vt-move) cubic-bezier(0.3, 0, 0.2, 1) both vt-slide-x;
+}
+::view-transition-old(.nav-back) {
+  --vt-offset: 48px;
+  animation:
+    var(--vt-exit) ease-in both vt-fade reverse,
+    var(--vt-move) cubic-bezier(0.3, 0, 0.2, 1) both vt-slide-x reverse;
+}
+::view-transition-new(.nav-back) {
+  --vt-offset: -48px;
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both vt-fade,
+    var(--vt-move) cubic-bezier(0.3, 0, 0.2, 1) both vt-slide-x;
+}
+
+::view-transition-old(.hide) {
+  animation: var(--vt-exit) ease-out both vt-fade reverse;
+}
+::view-transition-new(.reveal) {
+  animation:
+    var(--vt-enter) ease-in var(--vt-exit) both vt-fade,
+    var(--vt-move) ease-out both vt-rise;
+}
+
+::view-transition-old(.swap) {
+  animation: var(--vt-exit) ease-in both vt-fade reverse;
+}
+::view-transition-new(.swap) {
+  animation: 320ms ease-out both vt-fade;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes vt-slide-x {
+  from {
+    translate: var(--vt-offset) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 12px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the crossfade, drop the movement. */
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    translate: none !important;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+}

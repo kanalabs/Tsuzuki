@@ -1,0 +1,83 @@
+<!doctype html>
+<!--
+  Tsuzuki episode engine. Open with ?series=<slug>&ep=<n>.
+  The page sets window.ready = true when the fonts load and the scenes are built.
+  Then window.renderAt(seconds) draws one exact frame.
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=block" rel="stylesheet">
+<style>
+  :root {
+    --night: #14162e; --abyss: #0c0d1f; --paper: #f4efe6; --mute: #a4a7d0;
+    --watch: #ffc53d; --fund: #ff7a93; --ink: #0c0d1f;
+    --dela: "Dela Gothic One", sans-serif; --zen: "Zen Kaku Gothic New", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 720px; height: 1280px; overflow: hidden; background: var(--abyss); }
+  body { font-family: var(--zen); color: var(--paper); font-feature-settings: "palt"; -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: var(--abyss); }
+  .shot, .layer, .world, .ui { position: absolute; inset: 0; }
+  .shot { overflow: hidden; display: none; }
+  .world { transform-origin: 50% 50%; }
+  .world > svg, .layer > svg { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; overflow: visible; }
+  .koma { position: absolute; inset: 0; overflow: hidden; }
+
+  /* Halftone (screentone). The same method as the app: soft dots times a
+     gradient, then a contrast threshold, so the dots grow where it is dark. */
+  .tone { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .tone::before {
+    content: ""; position: absolute; inset: -60%;
+    background:
+      radial-gradient(circle, #000 0, #fff calc(var(--dot, 9px) * 0.72)) 0 0 / var(--dot, 9px) var(--dot, 9px),
+      linear-gradient(calc(var(--ang, 180deg) - 45deg), #fff var(--from, 0%), #555 var(--to, 100%));
+    background-blend-mode: multiply;
+    filter: contrast(40);
+    transform: rotate(45deg);
+  }
+  .tone.radial::before {
+    background:
+      radial-gradient(circle, #000 0, #fff calc(var(--dot, 9px) * 0.72)) 0 0 / var(--dot, 9px) var(--dot, 9px),
+      radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), #fff var(--from, 0%), #555 var(--to, 100%));
+  }
+  .tone.shade { mix-blend-mode: multiply; }
+  .tone.light { mix-blend-mode: screen; }
+  .tone.light::before { filter: contrast(40) invert(1); }
+
+  /* Dialogue. Large, high contrast, vertical (tategaki) as in manga. */
+  .bubble { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; }
+  .bubble svg { position: absolute; overflow: visible; }
+  .btext { position: relative; color: var(--ink); font-weight: 700; font-size: 44px; line-height: 1.32; letter-spacing: 0.02em; white-space: pre; }
+  .btext.tate { writing-mode: vertical-rl; text-orientation: mixed; }
+  .btext.shout { font-family: var(--dela); font-weight: 400; font-size: 50px; }
+  .btext.think { font-weight: 500; }
+  .caption { position: absolute; left: 0; top: 0; padding: 18px 26px 20px; background: var(--abyss); color: var(--paper);
+    font-weight: 700; font-size: 36px; line-height: 1.45; white-space: pre; border-left: 8px solid var(--key);
+    box-shadow: 8px 8px 0 rgba(0,0,0,.35); }
+  .caption.paper { background: var(--paper); color: var(--ink); }
+  .label { position: absolute; left: 0; top: 0; font-weight: 900; font-size: 34px; color: var(--paper); white-space: pre;
+    padding: 6px 16px 8px; background: var(--ink); border: 3px solid var(--key-hi); }
+  .label small { display: block; font-size: 24px; font-weight: 700; color: var(--mute); }
+  .sfx { position: absolute; left: 0; top: 0; font-family: var(--dela); color: var(--paper); white-space: pre;
+    -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; line-height: 1; }
+  .kin { position: absolute; left: 0; right: 0; text-align: center; white-space: pre; }
+  .kin span { display: inline-block; }
+  .dela { font-family: var(--dela); font-weight: 400; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="art.js"></script>
+<script src="engine.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const s = document.createElement("script");
+  s.src = "series/" + q.get("series") + ".js";
+  s.onload = () => boot(q.get("series"), Number(q.get("ep") || 1));
+  document.body.appendChild(s);
+</script>
+</body>
+</html>
