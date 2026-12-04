@@ -1,0 +1,12 @@
+# Local development services. Run: docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tsuzuki
+      POSTGRES_PASSWORD: tsuzuki
+      POSTGRES_DB: tsuzuki
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:
